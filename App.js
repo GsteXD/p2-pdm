@@ -1,8 +1,11 @@
 import { View, Text, StyleSheet, TextInput, Pressable } from "react-native";
+import { useState } from "react";
 
 export default function App() {
 
   const years = ["2020", "2021", "2022", "2023", "2024", "2025"];
+
+  const [selectedYear, setSelectedYear] = useState(null);
 
   return (
     <View style={styles.container}>
@@ -22,11 +25,24 @@ export default function App() {
 
       {/* BOTÕES DOS ANOS */}
       <View style={styles.yearRow}>
-        {years.map((year) => (
-          <Pressable key={year} style={styles.yearButton}>
-            <Text>{year}</Text>
-          </Pressable>
-        ))}
+        {years.map((year) => {
+          const isSelected = selectedYear === year;
+
+          return(
+            <Pressable 
+              key={year} 
+              style={[
+                styles.yearButton,
+                isSelected && styles.yearButtonSelected
+              ]}
+              onPress={() => setSelectedYear(selectedYear === year ? null : year)}
+            >
+              <Text style={isSelected ? styles.yearTextSelected : styles.yearText}>
+                {year}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
@@ -80,5 +96,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderWidth: 1,
     borderRadius: 8
+  },
+
+  yearButtonSelected: {
+    backgroundColor: "#0a84ff",
+    borderColor: "#0a84ff",
+  },
+
+  yearText: {
+    color: "#000"
+  },
+
+  yearTextSelected: {
+    color: "#fff",
+    fontWeight: "bold"
   }
 });
