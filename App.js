@@ -26,7 +26,6 @@ export default function App() {
 
         // Se não for array, transforma em array
         historico = Array.isArray(parsed) ? parsed : [parsed];
-        console.log("histórico de fotos:", historico)
       }
 
       // Procura por fotos novas na API
@@ -37,13 +36,13 @@ export default function App() {
       console.log(data)
 
       // Verifica se a foto já existe no histórico
-      const jaExiste = historico.some((item) => item.date === data.date)
+      const jaExiste = historico.filter(item => item.date === data.date)
 
-      if (!jaExiste) {
+      if (jaExiste.length === 0) {
         historico = [data, ...historico]
         await AsyncStorage.setItem("fotos", JSON.stringify(historico))
+        console.log("Nova foto no histórico:", historico)
       }
-
       setFotos(historico)
 
     } catch (err) {
@@ -57,19 +56,19 @@ export default function App() {
       {/* FOTOS DO DIA */}
       <Text style={styles.sectionTitle}>FOTOS DO DIA</Text>
 
-    <FlatList
-      data={fotos}
-      keyExtractor={(item) => item.date}
-      contentContainerStyle={styles.row}
-      style={styles.flatlist} // Para ajustar o espaçamento entre o flatlist e o campo de busca
-      renderItem={({ item }) => (
-        <View style={styles.card}>
-          <Image source={{ uri: item.url }} style={styles.img}/>
-          <Text>{item.title}</Text>
-          <Text>{item.date}</Text>
-        </View>
-      )}
-    />
+      <FlatList
+        data={fotos}
+        keyExtractor={(item) => item.date}
+        contentContainerStyle={styles.row}
+        style={styles.flatlist} // Para ajustar o espaçamento entre o flatlist e o campo de busca
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <Image source={{ uri: item.url }} style={styles.img}/>
+            <Text>{item.title}</Text>
+            <Text>{item.date}</Text>
+          </View>
+        )}
+      />
       
       {/* CAMPO DE BUSCA */}
       <TextInput
