@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TextInput, Pressable, FlatList, Image } from "react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function App() {
@@ -7,7 +7,14 @@ export default function App() {
   const years = ["2020", "2021", "2022", "2023", "2024", "2025"];
 
   const [selectedYear, setSelectedYear] = useState(null);
-  const [fotos, setFotos] = useState([])
+  const [fotos, setFotos] = useState([]);
+  const [carregarFotoDoDia, setCarregarFotoDoDia] = useState(false);
+
+  // Inicializa a função fotoDoDia
+  if (!carregarFotoDoDia) {
+    setCarregarFotoDoDia(true);
+    fotoDoDia();
+  }
 
   async function fotoDoDia() {
     try {
@@ -43,10 +50,6 @@ export default function App() {
       console.log("Ocorreu um erro ao carregar a foto do dia:", err)
     }
   }
-
-  useEffect(() => {
-    fotoDoDia()
-  }, [])
   
   return (
     <View style={styles.container}>
