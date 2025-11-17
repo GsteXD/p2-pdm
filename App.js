@@ -57,6 +57,7 @@ export default function App() {
       <FlatList
         data={fotos}
         keyExtractor={(item) => item.date}
+        style={{ maxHeight: 300, padding: 20 }}
         renderItem={({ item }) => (
           <View>
             <Image source={{ uri: item.url }} style={{ width: 300, height: 200 }}/>
