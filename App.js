@@ -57,18 +57,19 @@ export default function App() {
       {/* FOTOS DO DIA */}
       <Text style={styles.sectionTitle}>FOTOS DO DIA</Text>
 
-      <FlatList
-        data={fotos}
-        keyExtractor={(item) => item.date}
-        style={{ maxHeight: 300, padding: 20 }}
-        renderItem={({ item }) => (
-          <View>
-            <Image source={{ uri: item.url }} style={{ width: 300, height: 200 }}/>
-            <Text>{item.title}</Text>
-            <Text>{item.date}</Text>
-          </View>
-        )}
-      />
+    <FlatList
+      data={fotos}
+      keyExtractor={(item) => item.date}
+      contentContainerStyle={styles.row}
+      style={styles.flatlist} // Para ajustar o espaçamento entre o flatlist e o campo de busca
+      renderItem={({ item }) => (
+        <View style={styles.card}>
+          <Image source={{ uri: item.url }} style={styles.img}/>
+          <Text>{item.title}</Text>
+          <Text>{item.date}</Text>
+        </View>
+      )}
+    />
       
       {/* CAMPO DE BUSCA */}
       <TextInput
@@ -167,5 +168,27 @@ const styles = StyleSheet.create({
   yearTextSelected: {
     color: "#fff",
     fontWeight: "bold"
+  },
+
+  row: {
+    justifyContent: "space-around",
+    flexDirection: "row",
+    flexWrap: "wrap"
+  },
+
+  card: {
+    width: "48%",
+    marginBottom: 15,
+  },
+
+  img: {
+    width: 200,
+    height: 150,
+    borderRadius: 10,
+  },
+
+  flatlist: {
+    maxHeight: 300, 
+    padding: 20
   }
 });
