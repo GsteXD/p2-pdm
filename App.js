@@ -1,18 +1,71 @@
-import { View, Text, StyleSheet, TextInput, Pressable } from "react-native";
-import { useState } from "react";
+import { View, Text, StyleSheet, TextInput, Pressable, FlatList, Image } from "react-native";
+import { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function App() {
 
   const years = ["2020", "2021", "2022", "2023", "2024", "2025"];
 
   const [selectedYear, setSelectedYear] = useState(null);
+  const [fotos, setFotos] = useState([])
 
+  async function fotoDoDia() {
+    try {
+      const cached = await AsyncStorage.getItem("fotos")
+      let historico = [];
+
+      if (cached && cached != "[]") {
+        const parsed = JSON.parse(cached);
+
+        // Se não for array, transforma em array
+        historico = Array.isArray(parsed) ? parsed : [parsed];
+        console.log("histórico de fotos:", historico)
+      }
+
+      // Procura por fotos novas na API
+      console.log("Carregando fotos da API")
+
+      const response = await fetch("http://localhost:8080/nasa/apod")
+      const data = await response.json()
+      console.log(data)
+
+      // Verifica se a foto já existe no histórico
+      const jaExiste = historico.some((item) => item.date === data.date)
+
+      if (!jaExiste) {
+        historico = [data, ...historico]
+        await AsyncStorage.setItem("fotos", JSON.stringify(historico))
+      }
+
+      setFotos(historico)
+
+    } catch (err) {
+      console.log("Ocorreu um erro ao carregar a foto do dia:", err)
+    }
+  }
+
+  useEffect(() => {
+    fotoDoDia()
+  }, [])
+  
   return (
     <View style={styles.container}>
 
       {/* FOTOS DO DIA */}
       <Text style={styles.sectionTitle}>FOTOS DO DIA</Text>
 
+      <FlatList
+        data={fotos}
+        keyExtractor={(item) => item.date}
+        renderItem={({ item }) => (
+          <View>
+            <Image source={{ uri: item.url }} style={{ width: 300, height: 200 }}/>
+            <Text>{item.title}</Text>
+            <Text>{item.date}</Text>
+          </View>
+        )}
+      />
+      
       {/* CAMPO DE BUSCA */}
       <TextInput
         placeholder="Digite o que deseja buscar (ex: moon, earth...)"
