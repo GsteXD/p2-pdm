@@ -9,6 +9,8 @@ export default function App() {
   const [selectedYear, setSelectedYear] = useState(null);
   const [fotos, setFotos] = useState([]);
   const [carregarFotoDoDia, setCarregarFotoDoDia] = useState(false);
+  const [busca, setBusca] = useState("");
+  const [resultados, setResultados] = useState([]);
 
   // Inicializa a função fotoDoDia
   if (!carregarFotoDoDia) {
@@ -18,7 +20,7 @@ export default function App() {
 
   async function fotoDoDia() {
     try {
-      const cached = await AsyncStorage.getItem("fotos")
+      const cached = await AsyncStorage.getItem("fotos");
       let historico = [];
 
       if (cached && cached != "[]") {
@@ -29,27 +31,44 @@ export default function App() {
       }
 
       // Procura por fotos novas na API
-      console.log("Carregando fotos da API")
+      console.log("Carregando fotos da API");
 
-      const response = await fetch("http://localhost:8080/nasa/apod")
-      const data = await response.json()
-      console.log(data)
+      const response = await fetch("http://localhost:8080/nasa/apod");
+      const data = await response.json();
+      console.log(data);
 
       // Verifica se a foto já existe no histórico
-      const jaExiste = historico.filter(item => item.date === data.date)
+      const jaExiste = historico.filter(item => item.date === data.date);
 
       if (jaExiste.length === 0) {
-        historico = [data, ...historico]
-        await AsyncStorage.setItem("fotos", JSON.stringify(historico))
-        console.log("Nova foto no histórico:", historico)
+        historico = [data, ...historico];
+        await AsyncStorage.setItem("fotos", JSON.stringify(historico));
+        console.log("Nova foto no histórico:", historico);
       }
-      setFotos(historico)
+      setFotos(historico);
 
     } catch (err) {
-      console.log("Ocorreu um erro ao carregar a foto do dia:", err)
+      console.log("Ocorreu um erro ao carregar a foto do dia:", err);
     }
   }
   
+  async function buscarFotos() {
+    if (busca === "" || !selectedYear) {
+      alert("Selecione um ano e digite o que deseja buscar.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:8080/nasa/search?query=${busca}&year=${selectedYear}`);
+
+      const data = await response.json();
+      setResultados(data.photos);
+
+    } catch (err) {
+      console.log("Ocorreu um erro ao tentar buscar fotos:", err);
+    }
+  }
+
   return (
     <View style={styles.container}>
 
@@ -74,9 +93,11 @@ export default function App() {
       <TextInput
         placeholder="Digite o que deseja buscar (ex: moon, earth...)"
         style={styles.input}
+        value={busca}
+        onChangeText={setBusca}
       />
 
-      <Pressable style={styles.button}>
+      <Pressable style={styles.button} onPress={buscarFotos}>
         <Text style={styles.buttonText}>Buscar</Text>
       </Pressable>
 
@@ -101,6 +122,20 @@ export default function App() {
           );
         })}
       </View>
+
+      {/* RESULTADO DAS IMAGENS */}
+      <FlatList
+        data={resultados}
+        keyExtractor={(item) => item.url}
+        style={styles.flatlist}
+        contentContainerStyle={styles.row}
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <Image source={{ uri: item.url }} style={styles.img}/>
+            <Text>{item.title}</Text>
+          </View>
+        )}
+      />
     </View>
   );
 }
@@ -170,24 +205,25 @@ const styles = StyleSheet.create({
   },
 
   row: {
-    justifyContent: "space-around",
+    justifyContent: "center",
     flexDirection: "row",
     flexWrap: "wrap"
   },
 
   card: {
-    width: "48%",
+    width: 200,
     marginBottom: 15,
+    marginRight: 10
   },
 
   img: {
     width: 200,
     height: 150,
-    borderRadius: 10,
+    borderRadius: 10
   },
 
   flatlist: {
-    maxHeight: 300, 
+    maxHeight: 300,
     padding: 20
   }
 });
