@@ -17,8 +17,42 @@ app.get("/nasa/apod", async (req, res) => {
 
     res.json(response.data)
   } catch (err) {
-    console.error(err)
-    res.status(500).json({ error: "Erro ao buscar dados da NASA" })
+    console.error("Erro ao buscar a foto do dia", err)
+    res.status(500).json({ error: "Erro ao buscar a foto do dia" })
+  }
+})
+
+app.get("/nasa/search", async (req, res) => {
+  try {
+    const { query, year } = req.query
+
+    const response = await axios.get("https://images-api.nasa.gov/search", {
+      params: {
+        q: query,
+        year_start: year,
+        year_end: year,
+        media_type: "image"
+      }
+    })
+
+    // Pega apenas as informações de "items"
+    const items = response.data.collection.items
+
+    // Cria um novo dicionário filtrado apenas com as informações relevantes
+    const photos = items
+      .filter(item => item.links && item.links[0]?.href)
+      .slice(0, 10) // Pega os 10 primeiros resultados
+      .map(item => ({ //Pega o primeiro elemento de cada resultado
+        title: item.data[0].title,
+        date: item.data[0].date_created,
+        url: item.links[0].href
+      }))
+
+    res.json({ photos })
+
+  } catch (err) {
+    console.error("Erro ao buscar fotos", err)
+    res.status(500).json({ error: "Erro ao buscar fotos." })
   }
 })
 
