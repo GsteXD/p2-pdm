@@ -143,7 +143,8 @@ export default function App() {
       <View style={styles.footer}>
         <AntIcon name="user" size={24}/>
         <Text style={styles.footerText}>Gustavo Seiji Tsuru Endo</Text>
-        <View style={{ flexDirection: "row" }}> {/* Alinhamento em linha */}
+        {/* Alinhamento em linha */}
+        <View style={{ flexDirection: "row" }}>
           <Pressable onPress={() => Linking.openURL("https://www.linkedin.com/in/gustavo-seiji-tsuru-endo-a55b60204")} style={{ marginRight: 5 }}>
             <AntIcon name="linkedin" size={28}/>
           </Pressable>
