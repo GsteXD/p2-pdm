@@ -130,6 +130,7 @@ export default function App() {
         keyExtractor={(item) => item.url}
         style={styles.flatlist}
         contentContainerStyle={styles.row}
+        ListEmptyComponent={() => <Text style={{ paddingTop: 50 }}>Nenhuma imagem encontrada.</Text>}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <Image source={{ uri: item.url }} style={styles.img}/>
