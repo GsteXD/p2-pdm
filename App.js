@@ -1,5 +1,6 @@
-import { View, Text, StyleSheet, TextInput, Pressable, FlatList, Image } from "react-native";
+import { View, Text, StyleSheet, TextInput, Pressable, FlatList, Image, Linking } from "react-native";
 import { useState } from "react";
+import AntIcon from "@expo/vector-icons/AntDesign";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function App() {
@@ -136,6 +137,20 @@ export default function App() {
           </View>
         )}
       />
+
+      {/* RODAPÉ */}
+      <View style={styles.footer}>
+        <AntIcon name="user" size={24}/>
+        <Text style={styles.footerText}>Gustavo Seiji Tsuru Endo</Text>
+        <View style={{ flexDirection: "row" }}> {/* Alinhamento em linha */}
+          <Pressable onPress={() => Linking.openURL("https://www.linkedin.com/in/gustavo-seiji-tsuru-endo-a55b60204")} style={{ marginRight: 5 }}>
+            <AntIcon name="linkedin" size={28}/>
+          </Pressable>
+          <Pressable onPress={() => Linking.openURL("https://www.instagram.com/gst3_")}>
+            <AntIcon name="instagram" size={28}/>
+          </Pressable>
+        </View>
+      </View>
     </View>
   );
 }
@@ -225,5 +240,19 @@ const styles = StyleSheet.create({
   flatlist: {
     maxHeight: 300,
     padding: 20
+  },
+
+  footer: {
+    borderColor: '#DDD',
+    borderWidth: 1,
+    width: '100%',
+    alignItems: 'center',
+    padding: 12,
+    marginTop: 8,
+    borderRadius: 4
+  },
+
+  footerText: {
+    padding: 5
   }
 });
