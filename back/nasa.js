@@ -18,10 +18,14 @@ app.get("/nasa/apod", async (req, res) => {
       }
     })
 
+    if (response.data.media_type != "image") {
+      return res.status(422).json({ error: "Foto do dia não é uma imagem." })
+    }
+
     res.json(response.data)
   } catch (err) {
     console.error("Erro ao buscar a foto do dia", err)
-    res.status(500).json({ error: "Erro ao buscar a foto do dia" })
+    res.status(500).json({ error: "Erro ao buscar a foto do dia." })
   }
 })
 
@@ -29,7 +33,7 @@ app.get("/nasa/search", async (req, res) => {
   try {
     const { query, year } = req.query
     if (!query || !year) {
-      return res.status(400).json({ error: "Parâmetros inválidos ou faltando" })
+      return res.status(400).json({ error: "Parâmetros inválidos ou faltando." })
     }
 
     const response = await axios.get("https://images-api.nasa.gov/search", {
