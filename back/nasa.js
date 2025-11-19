@@ -6,6 +6,9 @@ const cors = require("cors")
 const app = express()
 app.use(cors())
 
+const port = 8080
+app.listen(port, () => console.log(`Backend rodando na porta ${port}`))
+
 app.get("/nasa/apod", async (req, res) => {
   try {
     // Foto do dia
@@ -25,6 +28,9 @@ app.get("/nasa/apod", async (req, res) => {
 app.get("/nasa/search", async (req, res) => {
   try {
     const { query, year } = req.query
+    if (!query || !year) {
+      return res.status(400).json({ error: "Parâmetros inválidos ou faltando" })
+    }
 
     const response = await axios.get("https://images-api.nasa.gov/search", {
       params: {
@@ -55,6 +61,3 @@ app.get("/nasa/search", async (req, res) => {
     res.status(500).json({ error: "Erro ao buscar fotos." })
   }
 })
-
-const port = 8080
-app.listen(port, () => console.log(`Backend rodando na porta ${port}`))
